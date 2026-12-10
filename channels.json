@@ -1,0 +1,318 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-12-10",
+  "channels": [
+    {
+      "id": "persiana-sport-1",
+      "name": "پرشیانا اسپورت ۱",
+      "category": "پرشیانا و جیم",
+      "badge": "P1",
+      "color": "#e11d48",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "persiana-sport-2",
+      "name": "پرشیانا اسپورت ۲",
+      "category": "پرشیانا و جیم",
+      "badge": "P2",
+      "color": "#f97316",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "persiana-sport-3",
+      "name": "پرشیانا اسپورت ۳",
+      "category": "پرشیانا و جیم",
+      "badge": "P3",
+      "color": "#9333ea",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "persiana-sport-4",
+      "name": "پرشیانا اسپورت ۴",
+      "category": "پرشیانا و جیم",
+      "badge": "P4",
+      "color": "#2563eb",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "gem-sport",
+      "name": "جیم اسپورت",
+      "category": "پرشیانا و جیم",
+      "badge": "GEM",
+      "color": "#d97706",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "varzesh-tajikistan",
+      "name": "ورزش تاجیکستان",
+      "category": "منطقه‌ای",
+      "badge": "TJ1",
+      "color": "#059669",
+      "description": "لینک تستی دمو - از تب M3U تاجیکستان جایگزین کنید",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "football-tajikistan",
+      "name": "فوتبال تاجیکستان",
+      "category": "منطقه‌ای",
+      "badge": "TJ2",
+      "color": "#0d9488",
+      "description": "لینک تستی دمو - از تب M3U تاجیکستان جایگزین کنید",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "irib-tv3",
+      "name": "شبکه سه سیما",
+      "category": "داخلی",
+      "badge": "۳",
+      "color": "#0284c7",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "irib-varzesh",
+      "name": "شبکه ورزش سیما",
+      "category": "داخلی",
+      "badge": "ورزش",
+      "color": "#10b981",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "telewebion-sport-1",
+      "name": "تلوبیون اسپورت ۱",
+      "category": "داخلی",
+      "badge": "T1",
+      "color": "#06b6d4",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "telewebion-sport-2",
+      "name": "تلوبیون اسپورت ۲",
+      "category": "داخلی",
+      "badge": "T2",
+      "color": "#6366f1",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "telewebion-sport-3",
+      "name": "تلوبیون اسپورت ۳",
+      "category": "داخلی",
+      "badge": "T3",
+      "color": "#ec4899",
+      "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت",
+      "isDemo": true,
+      "servers": [
+        {
+          "name": "سرور ۱",
+          "type": "hls",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          "name": "سرور ۲",
+          "type": "hls",
+          "url": ""
+        },
+        {
+          "name": "سرور ۳",
+          "type": "iframe",
+          "url": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b121c" />
+  <title>پخش زنده فوتبال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <style>
+    :root {
+      --bg: #080e17;
+      --surface: #0f1724;
+      --surface-2: #162235;
+      --surface-3: #1d2c44;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(16, 185, 129, 0.55);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #064e3b, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-icon .live-dot {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid var(--surface);
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .brand-text p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Sticky Player Area */
+    .sticky-player-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .player-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .player-stage video,
+    .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .player-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 14, 23, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .player-overlay.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .overlay-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--warn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .overlay-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #032217;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.22);
+      background: var(--surface-3);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    /* Now Playing Bar */
+    .now-playing {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .np-right {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .channel-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .np-meta {
+      min-width: 0;
+    }
+
+    .np-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .np-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-pill.online {
+      background: var(--accent-soft);
+      color: #34d399;
+    }
+
+    .status-pill.loading {
+      background: var(--warn-soft);
+      color: #fbbf24;
+    }
+
+    .status-pill.error {
+      background: var(--danger-soft);
+      color: #f87171;
+    }
+
+    .np-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Server Switcher */
+    .server-bar {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .server-bar::-webkit-scrollbar { display: none; }
+
+    .server-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: 2px;
+    }
+
+    .server-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .server-btn .stype {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      text-transform: uppercase;
+    }
+
+    .server-btn.active {
+      background: var(--accent);
+      color: #032217;
+      border-color: var(--accent);
+    }
+
+    .server-btn.active .stype {
+      background: rgba(0, 0, 0, 0.16);
+      color: #032217;
+    }
+
+    .server-btn.empty {
+      opacity: 0.42;
+    }
+
+    /* Search & Categories */
+    .controls-area {
+      padding: 12px 16px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-box {
+      display: none;
+      position: relative;
+    }
+
+    .search-box.open {
+      display: block;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .cat-pills::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #34d399;
+    }
+
+    /* Channel List */
+    .channel-list {
+      padding: 8px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .channel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .channel-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: var(--surface-2);
+    }
+
+    .channel-card.active {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+    }
+
+    .card-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .card-info {
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .playing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .card-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .fav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .fav-btn.faved {
+      color: #f43f5e;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+    }
+
+    /* Modal / Admin Panel */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .modal {
+        border-radius: 20px;
+      }
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0b111c;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 10px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .mini-player-box {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .mini-player-box.open {
+      display: block;
+    }
+
+    .mini-player-head {
+      padding: 8px 12px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .mini-player-box video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      background: #000;
+    }
+
+    .m3u-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .m3u-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m3u-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .m3u-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m3u-url {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-left: 4px;
+    }
+
+    .tag-https { background: var(--accent-soft); color: #34d399; }
+    .tag-http { background: var(--warn-soft); color: #fbbf24; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .server-edit-row {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .code-area {
+      width: 100%;
+      min-height: 190px;
+      background: #050910;
+      color: #a7f3d0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+    }
+
+    .helper-text {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #032217;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .admin-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ltr {
+      direction: ltr;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="live-dot"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="3"></rect>
+            <path d="M10 11l5 3-5 3v-6z" fill="#fff"></path>
+            <path d="M8 3l4 4 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>پخش زنده فوتبال</h1>
+          <p>شبکه‌های ورزشی فارسی و منطقه‌ای</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="searchToggleBtn" title="جستجوی شبکه">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="adminOpenBtn" title="مدیریت شبکه‌ها و لینک‌ها">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sticky Video Player -->
+    <section class="sticky-player-wrap">
+      <div class="player-stage" id="playerStage">
+        <video id="videoPlayer" controls playsinline autoplay></video>
+        <iframe id="iframePlayer" allowfullscreen allow="autoplay; fullscreen; encrypted-media" style="display:none;"></iframe>
+
+        <div class="player-overlay" id="playerOverlay">
+          <div id="overlayVisual"></div>
+          <div class="overlay-title" id="overlayTitle">در حال اتصال...</div>
+          <div class="overlay-sub" id="overlaySub">لطفاً چند لحظه صبر کنید</div>
+          <button class="btn btn-primary" id="retryPlayBtn" style="display:none;">تلاش مجدد</button>
+        </div>
+      </div>
+
+      <div class="now-playing">
+        <div class="np-right">
+          <div class="channel-badge" id="npBadge" style="background:#e11d48;">P1</div>
+          <div class="np-meta">
+            <div class="np-title-row">
+              <span class="np-title" id="npTitle">انتخاب شبکه</span>
+              <span class="status-pill loading" id="npStatus">● در حال اتصال</span>
+            </div>
+            <div class="np-desc" id="npDesc">شبکه مورد نظر را از لیست زیر انتخاب کنید</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="reloadStreamBtn" title="بارگذاری مجدد پخش">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="server-bar" id="serverBar">
+        <span class="server-label">سرور پخش:</span>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="controls-area">
+      <div class="search-box" id="searchBox">
+        <input type="text" class="input" id="searchInput" placeholder="جستجوی نام شبکه (مثلاً پرشیانا، ورزش، تاجیکستان)..." />
+      </div>
+      <div class="cat-pills" id="catPills"></div>
+    </section>
+
+    <!-- Channel List -->
+    <main class="channel-list" id="channelList"></main>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>پنل مدیریت شبکه‌ها و لینک‌ها</h2>
+        <button class="icon-btn" id="adminCloseBtn" title="بستن">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="tab-m3u">۱. یافتن شبکه M3U</button>
+        <button class="tab-btn" data-tab="tab-edit">۲. ویرایش شبکه‌ها</button>
+        <button class="tab-btn" data-tab="tab-export">۳. خروجی channels.json</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: M3U Importer & Live Tester -->
+        <div class="tab-panel active" id="tab-m3u">
+          <div class="box">
+            <div class="box-title">
+              <span>بارگذاری سریع لیست‌های عمومی (بدون فیلترشکن)</span>
+            </div>
+            <div class="chip-row">
+              <button class="btn btn-primary btn-sm" data-m3u="https://iptv-org.github.io/iptv/languages/fas.m3u">شبکه‌های فارسی</button>
+              <button class="btn btn-secondary btn-sm" data-m3u="https://iptv-org.github.io/iptv/countries/tj.m3u">تاجیکستان</button>
+              <button class="btn btn-secondary btn-sm" data-m3u="https://iptv-org.github.io/iptv/countries/af.m3u">افغانستان</button>
+              <button class="btn btn-secondary btn-sm" data-m3u="https://iptv-org.github.io/iptv/categories/sports.m3u">ورزشی جهان</button>
+            </div>
+            <div style="display:flex; gap:7px; margin-top:4px;">
+              <input type="text" class="input ltr" id="customM3uUrl" placeholder="یا آدرس دلخواه فایل .m3u را وارد کنید..." />
+              <button class="btn btn-secondary btn-sm" id="loadCustomM3uBtn" style="white-space:nowrap;">دریافت</button>
+            </div>
+            <div class="helper-text">
+              نکته: روی <b>تست پخش</b> بزنید تا ببینید شبکه بدون فیلترشکن در مرورگر باز می‌شود یا خیر. لینک‌های <b>HTTPS</b> برای سایت آنلاین و اپلیکیشن مناسب‌تر هستند.
+            </div>
+          </div>
+
+          <div class="mini-player-box" id="miniPlayerBox">
+            <div class="mini-player-head">
+              <span id="miniPlayerTitle">در حال تست...</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span id="miniPlayerStatus" class="status-pill loading">در حال تست</span>
+                <button class="btn btn-secondary btn-sm" id="closeMiniPlayerBtn">بستن</button>
+              </div>
+            </div>
+            <video id="miniVideo" controls playsinline autoplay muted></video>
+          </div>
+
+          <div class="box">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" class="input" id="m3uSearchInput" placeholder="جستجو در لیست لود شده (مثلاً Sport, Varzesh, Persiana, Football)..." style="flex:1; min-width:180px;" />
+              <label style="font-size:0.75rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="httpsOnlyCheck" checked /> فقط HTTPS
+              </label>
+            </div>
+            <div id="m3uStatusText" class="helper-text">برای شروع یکی از دکمه‌های بالا را بزنید.</div>
+            <div class="m3u-list" id="m3uResults"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Edit Channels -->
+        <div class="tab-panel" id="tab-edit">
+          <div class="box">
+            <div class="box-title">
+              <span id="formHeading">افزودن یا ویرایش شبکه</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-danger btn-sm" id="clearDemoBtn">پاک‌سازی دموها</button>
+                <button class="btn btn-secondary btn-sm" id="resetRemoteBtn">بازنشانی از آنلاین</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>نام شبکه</label>
+                <input type="text" class="input" id="editName" placeholder="مثلاً پرشیانا اسپورت ۱" />
+              </div>
+              <div class="form-group">
+                <label>دسته‌بندی</label>
+                <select class="input" id="editCategory">
+                  <option value="پرشیانا و جیم">پرشیانا و جیم</option>
+                  <option value="منطقه‌ای">منطقه‌ای</option>
+                  <option value="داخلی">داخلی</option>
+                  <option value="سایر">سایر</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>متن کوتاه آیکون (Badge)</label>
+                <input type="text" class="input" id="editBadge" placeholder="P1 یا ورزش" maxlength="6" />
+              </div>
+              <div class="form-group">
+                <label>رنگ آیکون</label>
+                <input type="color" class="input" id="editColor" value="#10b981" style="height:40px; padding:4px;" />
+              </div>
+              <div class="form-group full">
+                <label>توضیح کوتاه زیر نام شبکه</label>
+                <input type="text" class="input" id="editDesc" placeholder="پخش زنده مسابقات فوتبال" />
+              </div>
+
+              <div class="form-group full">
+                <label>سرور ۱ (اصلی)</label>
+                <div class="server-edit-row">
+                  <select class="input" id="editType1"><option value="hls">HLS</option><option value="iframe">Iframe</option></select>
+                  <input type="text" class="input ltr" id="editUrl1" placeholder="https://.../index.m3u8" />
+                </div>
+              </div>
+              <div class="form-group full">
+                <label>سرور ۲ (پشتیبان)</label>
+                <div class="server-edit-row">
+                  <select class="input" id="editType2"><option value="hls">HLS</option><option value="iframe">Iframe</option></select>
+                  <input type="text" class="input ltr" id="editUrl2" placeholder="https://.../backup.m3u8" />
+                </div>
+              </div>
+              <div class="form-group full">
+                <label>سرور ۳ (پشتیبان / وب)</label>
+                <div class="server-edit-row">
+                  <select class="input" id="editType3"><option value="iframe">Iframe</option><option value="hls">HLS</option></select>
+                  <input type="text" class="input ltr" id="editUrl3" placeholder="https://..." />
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button class="btn btn-primary" id="saveChannelBtn" style="flex:1;">ذخیره شبکه</button>
+              <button class="btn btn-secondary" id="cancelEditBtn">پاک کردن فرم</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title"><span>لیست شبکه‌های فعلی سایت</span><span id="channelCountBadge" class="tag tag-https">0 شبکه</span></div>
+            <div id="adminChannelList" style="display:flex; flex-direction:column; gap:7px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Export channels.json -->
+        <div class="tab-panel" id="tab-export">
+          <div class="box">
+            <div class="box-title"><span>فایل نهایی channels.json برای آپلود در GitHub</span></div>
+            <p class="helper-text">
+              تغییراتی که اینجا می‌دهید فعلاً فقط روی گوشی خودتان ذخیره می‌شود. برای اینکه <b>همه کاربران اپلیکیشن</b> شبکه‌های جدید را ببینند، فایل <b>channels.json</b> زیر را دانلود یا کپی کنید و در مخزن GitHub خود جایگزین کنید.
+            </p>
+            <textarea class="code-area" id="exportJsonArea" readonly></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="downloadJsonBtn">دانلود channels.json</button>
+              <button class="btn btn-secondary" id="copyJsonBtn">کپی کردن کد JSON</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title"><span>راهنمای قرار دادن در اپلیکیشن موبایل (WebView)</span></div>
+            <p class="helper-text">
+              برای اینکه کاربران اپلیکیشن دکمه چرخ‌دنده (مدیریت) را نبینند، در انتهای آدرس سایت خود عبارت <b>?mode=user</b> را اضافه کنید:<br />
+              <code class="ltr" style="display:block; margin-top:6px; padding:8px; background:#050910; border-radius:8px; color:#34d399; word-break:break-all;">https://YourUsername.github.io/football-tv/?mode=user</code>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG = {
+      // فایل آنلاین شبکه‌ها (وقتی کنار index.html در GitHub آپلود شود خودکار خوانده می‌شود)
+      REMOTE_JSON_URL: './channels.json',
+      MAX_RETRIES: 5,
+      STORAGE_CHANNELS_KEY: 'tf_live_channels_v2',
+      STORAGE_FAVS_KEY: 'tf_live_favs_v2'
+    };
+
+    const FALLBACK_CHANNELS = [{"id": "persiana-sport-1", "name": "پرشیانا اسپورت ۱", "category": "پرشیانا و جیم", "badge": "P1", "color": "#e11d48", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "persiana-sport-2", "name": "پرشیانا اسپورت ۲", "category": "پرشیانا و جیم", "badge": "P2", "color": "#f97316", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "persiana-sport-3", "name": "پرشیانا اسپورت ۳", "category": "پرشیانا و جیم", "badge": "P3", "color": "#9333ea", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "persiana-sport-4", "name": "پرشیانا اسپورت ۴", "category": "پرشیانا و جیم", "badge": "P4", "color": "#2563eb", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "gem-sport", "name": "جیم اسپورت", "category": "پرشیانا و جیم", "badge": "GEM", "color": "#d97706", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "varzesh-tajikistan", "name": "ورزش تاجیکستان", "category": "منطقه‌ای", "badge": "TJ1", "color": "#059669", "description": "لینک تستی دمو - از تب M3U تاجیکستان جایگزین کنید", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "football-tajikistan", "name": "فوتبال تاجیکستان", "category": "منطقه‌ای", "badge": "TJ2", "color": "#0d9488", "description": "لینک تستی دمو - از تب M3U تاجیکستان جایگزین کنید", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "irib-tv3", "name": "شبکه سه سیما", "category": "داخلی", "badge": "۳", "color": "#0284c7", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "irib-varzesh", "name": "شبکه ورزش سیما", "category": "داخلی", "badge": "ورزش", "color": "#10b981", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "telewebion-sport-1", "name": "تلوبیون اسپورت ۱", "category": "داخلی", "badge": "T1", "color": "#06b6d4", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "telewebion-sport-2", "name": "تلوبیون اسپورت ۲", "category": "داخلی", "badge": "T2", "color": "#6366f1", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}, {"id": "telewebion-sport-3", "name": "تلوبیون اسپورت ۳", "category": "داخلی", "badge": "T3", "color": "#ec4899", "description": "لینک تستی دمو - قابل ویرایش از بخش مدیریت", "isDemo": true, "servers": [{"name": "سرور ۱", "type": "hls", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}, {"name": "سرور ۲", "type": "hls", "url": ""}, {"name": "سرور ۳", "type": "iframe", "url": ""}]}];
+
+    let channels = [];
+    let favorites = JSON.parse(localStorage.getItem(CONFIG.STORAGE_FAVS_KEY) || '[]');
+    let currentChannelId = null;
+    let currentServerIndex = 0;
+    let selectedCategory = 'همه';
+    let searchQuery = '';
+    let hlsInstance = null;
+    let miniHlsInstance = null;
+    let retryCount = 0;
+    let retryTimer = null;
+    let editingChannelId = null;
+    let parsedM3uList = [];
+
+    const params = new URLSearchParams(window.location.search);
+    const isUserMode = params.get('mode') === 'user';
+
+    // DOM refs
+    const videoEl = document.getElementById('videoPlayer');
+    const iframeEl = document.getElementById('iframePlayer');
+    const overlayEl = document.getElementById('playerOverlay');
+    const overlayVisual = document.getElementById('overlayVisual');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlaySub = document.getElementById('overlaySub');
+    const retryPlayBtn = document.getElementById('retryPlayBtn');
+    const npBadge = document.getElementById('npBadge');
+    const npTitle = document.getElementById('npTitle');
+    const npStatus = document.getElementById('npStatus');
+    const npDesc = document.getElementById('npDesc');
+    const serverBar = document.getElementById('serverBar');
+    const catPills = document.getElementById('catPills');
+    const channelListEl = document.getElementById('channelList');
+    const searchBox = document.getElementById('searchBox');
+    const searchInput = document.getElementById('searchInput');
+    const adminOpenBtn = document.getElementById('adminOpenBtn');
+    const adminModal = document.getElementById('adminModal');
+    const toastEl = document.getElementById('toast');
+
+    if (isUserMode) {
+      adminOpenBtn.style.display = 'none';
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadChannels() {
+      // در حالت کاربر همیشه اول فایل آنلاین را می‌خواند؛ در حالت مدیر اگر ویرایش محلی دارد آن را نگه می‌دارد
+      const localSaved = localStorage.getItem(CONFIG.STORAGE_CHANNELS_KEY);
+      if (!isUserMode && localSaved) {
+        try {
+          const parsed = JSON.parse(localSaved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            channels = parsed;
+            afterChannelsLoaded();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const res = await fetch(CONFIG.REMOTE_JSON_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : data.channels;
+          if (Array.isArray(list) && list.length > 0) {
+            channels = list;
+            afterChannelsLoaded();
+            return;
+          }
+        }
+      } catch (e) {
+        // fallback when opened directly from local filesystem without server
+      }
+
+      channels = JSON.parse(JSON.stringify(FALLBACK_CHANNELS));
+      afterChannelsLoaded();
+    }
+
+    function saveChannelsLocally() {
+      localStorage.setItem(CONFIG.STORAGE_CHANNELS_KEY, JSON.stringify(channels));
+      refreshExportJson();
+      renderAdminList();
+      renderCategories();
+      renderChannelList();
+    }
+
+    function afterChannelsLoaded() {
+      renderCategories();
+      renderChannelList();
+      renderAdminList();
+      refreshExportJson();
+      if (channels.length > 0) {
+        const firstActive = channels.find(c => getActiveServers(c).length > 0) || channels[0];
+        selectChannel(firstActive.id, 0);
+      }
+    }
+
+    function getActiveServers(ch) {
+      return (ch.servers || []).filter(s => s && s.url && s.url.trim() !== '');
+    }
+
+    function renderCategories() {
+      const cats = ['همه', 'علاقه‌مندی‌ها', ...new Set(channels.map(c => c.category).filter(Boolean))];
+      catPills.innerHTML = cats.map(cat => `
+        <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+      `).join('');
+
+      catPills.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderChannelList();
+        });
+      });
+    }
+
+    function renderChannelList() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = channels.filter(ch => {
+        if (selectedCategory === 'علاقه‌مندی‌ها' && !favorites.includes(ch.id)) return false;
+        if (selectedCategory !== 'همه' && selectedCategory !== 'علاقه‌مندی‌ها' && ch.category !== selectedCategory) return false;
+        if (q && !ch.name.toLowerCase().includes(q) && !(ch.category || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        channelListEl.innerHTML = '<div class="empty-state">شبکه‌ای در این بخش پیدا نشد.</div>';
+        return;
+      }
+
+      channelListEl.innerHTML = filtered.map(ch => {
+        const isActive = ch.id === currentChannelId;
+        const isFav = favorites.includes(ch.id);
+        const activeSrvCount = getActiveServers(ch).length;
+        return `
+          <div class="channel-card ${isActive ? 'active' : ''}" data-id="${escapeHtml(ch.id)}">
+            <div class="card-right">
+              <div class="channel-badge" style="background:${escapeHtml(ch.color || '#10b981')}">${escapeHtml(ch.badge || 'TV')}</div>
+              <div class="card-info">
+                <div class="card-title">
+                  ${escapeHtml(ch.name)}
+                  ${isActive ? '<span class="playing-dot"></span>' : ''}
+                </div>
+                <div class="card-sub">${escapeHtml(ch.category || 'ورزشی')} • ${activeSrvCount} سرور فعال</div>
+              </div>
+            </div>
+            <button class="fav-btn ${isFav ? 'faved' : ''}" data-fav="${escapeHtml(ch.id)}" title="علاقه‌مندی">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      channelListEl.querySelectorAll('.channel-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.fav-btn')) return;
+          selectChannel(card.dataset.id, 0);
+        });
+      });
+
+      channelListEl.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.fav;
+          if (favorites.includes(id)) {
+            favorites = favorites.filter(f => f !== id);
+          } else {
+            favorites.push(id);
+          }
+          localStorage.setItem(CONFIG.STORAGE_FAVS_KEY, JSON.stringify(favorites));
+          renderChannelList();
+        });
+      });
+    }
+
+    function setPlayerStatus(state, text) {
+      npStatus.className = 'status-pill ' + state;
+      npStatus.textContent = '● ' + text;
+    }
+
+    function showOverlay(type, title, sub, showRetry = false) {
+      overlayEl.classList.add('visible');
+      overlayTitle.textContent = title;
+      overlaySub.textContent = sub;
+      retryPlayBtn.style.display = showRetry ? 'inline-flex' : 'none';
+      if (type === 'loading') {
+        overlayVisual.innerHTML = '<div class="spinner"></div>';
+      } else {
+        overlayVisual.innerHTML = `
+          <div class="overlay-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>`;
+      }
+    }
+
+    function hideOverlay() {
+      overlayEl.classList.remove('visible');
+    }
+
+    function cleanupPlayer() {
+      clearTimeout(retryTimer);
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      iframeEl.src = 'about:blank';
+    }
+
+    function renderServers(ch) {
+      const servers = ch.servers || [];
+      let html = '<span class="server-label">سرور پخش:</span>';
+      servers.forEach((srv, idx) => {
+        const hasUrl = srv && srv.url && srv.url.trim() !== '';
+        const typeLabel = srv.type === 'iframe' ? 'Web' : 'HLS';
+        html += `
+          <button class="server-btn ${idx === currentServerIndex ? 'active' : ''} ${!hasUrl ? 'empty' : ''}" data-idx="${idx}">
+            <span>${escapeHtml(srv.name || ('سرور ' + (idx + 1)))}</span>
+            <span class="stype">${typeLabel}</span>
+          </button>
+        `;
+      });
+      serverBar.innerHTML = html;
+
+      serverBar.querySelectorAll('.server-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          selectChannel(ch.id, idx);
+        });
+      });
+    }
+
+    function selectChannel(channelId, serverIdx = 0) {
+      const ch = channels.find(c => c.id === channelId);
+      if (!ch) return;
+
+      currentChannelId = ch.id;
+      currentServerIndex = serverIdx;
+      retryCount = 0;
+
+      npBadge.textContent = ch.badge || 'TV';
+      npBadge.style.background = ch.color || '#10b981';
+      npTitle.textContent = ch.name;
+      npDesc.textContent = ch.description || ch.category || '';
+
+      renderServers(ch);
+      renderChannelList();
+
+      const srv = (ch.servers || [])[serverIdx];
+      playServer(srv);
+    }
+
+    function playServer(srv) {
+      cleanupPlayer();
+
+      if (!srv || !srv.url || !srv.url.trim()) {
+        videoEl.style.display = 'block';
+        iframeEl.style.display = 'none';
+        setPlayerStatus('error', 'لینک ثبت نشده');
+        showOverlay('error', 'لینکی برای این سرور ثبت نشده است', 'سرور دیگری انتخاب کنید یا از بخش مدیریت لینک پخش اضافه کنید.', false);
+        return;
+      }
+
+      const url = srv.url.trim();
+
+      if (srv.type === 'iframe') {
+        videoEl.style.display = 'none';
+        iframeEl.style.display = 'block';
+        hideOverlay();
+        setPlayerStatus('online', 'پخش وب');
+        iframeEl.src = url;
+        return;
+      }
+
+      videoEl.style.display = 'block';
+      iframeEl.style.display = 'none';
+      setPlayerStatus('loading', 'در حال اتصال...');
+      showOverlay('loading', 'در حال اتصال به پخش زنده...', 'لطفاً چند لحظه صبر کنید', false);
+
+      if (window.Hls && Hls.isSupported()) {
+        hlsInstance = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          backBufferLength: 30
+        });
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(videoEl);
+
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+          retryCount = 0;
+          hideOverlay();
+          setPlayerStatus('online', 'آنلاین');
+          videoEl.play().catch(() => {});
+        });
+
+        hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            handleStreamFailure(srv);
+          }
+        });
+      } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+        videoEl.src = url;
+        videoEl.onloadedmetadata = () => {
+          retryCount = 0;
+          hideOverlay();
+          setPlayerStatus('online', 'آنلاین');
+          videoEl.play().catch(() => {});
+        };
+        videoEl.onerror = () => handleStreamFailure(srv);
+      } else {
+        setPlayerStatus('error', 'عدم پشتیبانی');
+        showOverlay('error', 'مرورگر از پخش HLS پشتیبانی نمی‌کند', 'از سرور Iframe یا مرورگر جدیدتر استفاده کنید.', false);
+      }
+    }
+
+    function handleStreamFailure(srv) {
+      if (retryCount < CONFIG.MAX_RETRIES) {
+        retryCount++;
+        setPlayerStatus('error', 'قطع شده');
+        showOverlay(
+          'error',
+          `در حال تلاش برای اتصال مجدد... (${retryCount} از ${CONFIG.MAX_RETRIES})`,
+          'در صورت ادامه قطعی، سرور دیگری را از زیر پلیر انتخاب کنید.',
+          true
+        );
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => {
+          playServer(srv);
+        }, 3000);
+      } else {
+        setPlayerStatus('error', 'قطع شده');
+        showOverlay(
+          'error',
+          'اتصال به این سرور برقرار نشد',
+          'ممکن است لینک منقضی شده یا نیاز به سرور جایگزین داشته باشد.',
+          true
+        );
+      }
+    }
+
+    retryPlayBtn.addEventListener('click', () => {
+      retryCount = 0;
+      const ch = channels.find(c => c.id === currentChannelId);
+      if (ch) playServer(ch.servers[currentServerIndex]);
+    });
+
+    document.getElementById('reloadStreamBtn').addEventListener('click', () => {
+      retryCount = 0;
+      const ch = channels.find(c => c.id === currentChannelId);
+      if (ch) playServer(ch.servers[currentServerIndex]);
+    });
+
+    // Search toggle
+    document.getElementById('searchToggleBtn').addEventListener('click', () => {
+      searchBox.classList.toggle('open');
+      if (searchBox.classList.contains('open')) searchInput.focus();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderChannelList();
+    });
+
+    // Admin Modal Controls
+    adminOpenBtn.addEventListener('click', () => {
+      adminModal.classList.add('open');
+      refreshExportJson();
+      renderAdminList();
+    });
+
+    function closeAdminModal() {
+      adminModal.classList.remove('open');
+      stopMiniPlayer();
+    }
+
+    document.getElementById('adminCloseBtn').addEventListener('click', closeAdminModal);
+    adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) closeAdminModal();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'tab-export') refreshExportJson();
+        if (btn.dataset.tab !== 'tab-m3u') stopMiniPlayer();
+      });
+    });
+
+    // --- TAB 1: M3U Importer ---
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const items = [];
+      let currentName = '';
+      let currentGroup = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF:')) {
+          const commaIdx = line.lastIndexOf(',');
+          currentName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : 'شبکه بدون نام';
+          const grpMatch = line.match(/group-title="([^"]*)"/i);
+          currentGroup = grpMatch ? grpMatch[1] : '';
+        } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+          items.push({
+            name: currentName || 'شبکه تلویزیونی',
+            group: currentGroup || 'عمومی',
+            url: line,
+            isHttps: line.toLowerCase().startsWith('https://')
+          });
+          currentName = '';
+          currentGroup = '';
+        }
+      }
+      return items;
+    }
+
+    async function fetchM3uList(url) {
+      const statusEl = document.getElementById('m3uStatusText');
+      const resultsEl = document.getElementById('m3uResults');
+      statusEl.textContent = 'در حال دریافت لیست شبکه‌ها...';
+      resultsEl.innerHTML = '';
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        parsedM3uList = parseM3U(text);
+        statusEl.textContent = `${parsedM3uList.length} شبکه پیدا شد. برای تست روی «تست پخش» بزنید.`;
+        renderM3uResults();
+      } catch (err) {
+        statusEl.textContent = 'خطا در دریافت لیست M3U. اتصال اینترنت یا آدرس را بررسی کنید.';
+      }
+    }
+
+    function renderM3uResults() {
+      const q = document.getElementById('m3uSearchInput').value.trim().toLowerCase();
+      const httpsOnly = document.getElementById('httpsOnlyCheck').checked;
+      const resultsEl = document.getElementById('m3uResults');
+
+      const filtered = parsedM3uList.filter(item => {
+        if (httpsOnly && !item.isHttps) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.group.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice(0, 120);
+
+      if (filtered.length === 0) {
+        resultsEl.innerHTML = '<div class="helper-text" style="text-align:center; padding:12px;">موردی با این فیلتر پیدا نشد.</div>';
+        return;
+      }
+
+      resultsEl.innerHTML = filtered.map((item, idx) => `
+        <div class="m3u-item">
+          <div class="m3u-info">
+            <div class="m3u-name">
+              <span class="tag ${item.isHttps ? 'tag-https' : 'tag-http'}">${item.isHttps ? 'HTTPS' : 'HTTP'}</span>
+              ${escapeHtml(item.name)}
+            </div>
+            <div class="m3u-url">${escapeHtml(item.url)}</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm m3u-test-btn" data-url="${escapeHtml(item.url)}" data-name="${escapeHtml(item.name)}">تست پخش</button>
+            <button class="btn btn-primary btn-sm m3u-add-btn" data-url="${escapeHtml(item.url)}" data-name="${escapeHtml(item.name)}">+ افزودن</button>
+          </div>
+        </div>
+      `).join('');
+
+      resultsEl.querySelectorAll('.m3u-test-btn').forEach(btn => {
+        btn.addEventListener('click', () => testInMiniPlayer(btn.dataset.name, btn.dataset.url));
+      });
+
+      resultsEl.querySelectorAll('.m3u-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.name;
+          const url = btn.dataset.url;
+          const badge = name.replace(/[^a-zA-Z0-9آ-ی]/g, '').slice(0, 3).toUpperCase() || 'TV';
+          const colors = ['#10b981', '#e11d48', '#2563eb', '#f97316', '#9333ea', '#0284c7', '#059669'];
+          const newCh = {
+            id: 'ch-' + Date.now(),
+            name,
+            category: 'منطقه‌ای',
+            badge,
+            color: colors[channels.length % colors.length],
+            description: 'پخش زنده آنلاین',
+            isDemo: false,
+            servers: [
+              { name: 'سرور ۱', type: 'hls', url },
+              { name: 'سرور ۲', type: 'hls', url: '' },
+              { name: 'سرور ۳', type: 'iframe', url: '' }
+            ]
+          };
+          channels.unshift(newCh);
+          saveChannelsLocally();
+          showToast(`«${name}» به لیست سایت اضافه شد`);
+        });
+      });
+    }
+
+    function stopMiniPlayer() {
+      const box = document.getElementById('miniPlayerBox');
+      const mv = document.getElementById('miniVideo');
+      box.classList.remove('open');
+      if (miniHlsInstance) {
+        miniHlsInstance.destroy();
+        miniHlsInstance = null;
+      }
+      mv.pause();
+      mv.removeAttribute('src');
+      mv.load();
+    }
+
+    function testInMiniPlayer(name, url) {
+      stopMiniPlayer();
+      const box = document.getElementById('miniPlayerBox');
+      const mv = document.getElementById('miniVideo');
+      const titleEl = document.getElementById('miniPlayerTitle');
+      const stEl = document.getElementById('miniPlayerStatus');
+
+      box.classList.add('open');
+      titleEl.textContent = 'تست: ' + name;
+      stEl.className = 'status-pill loading';
+      stEl.textContent = 'در حال بررسی...';
+
+      if (window.Hls && Hls.isSupported()) {
+        miniHlsInstance = new Hls();
+        miniHlsInstance.loadSource(url);
+        miniHlsInstance.attachMedia(mv);
+        miniHlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+          stEl.className = 'status-pill online';
+          stEl.textContent = 'سالم است ✓';
+          mv.play().catch(() => {});
+        });
+        miniHlsInstance.on(Hls.Events.ERROR, (e, data) => {
+          if (data.fatal) {
+            stEl.className = 'status-pill error';
+            stEl.textContent = 'باز نشد (قطع یا CORS)';
+          }
+        });
+      } else if (mv.canPlayType('application/vnd.apple.mpegurl')) {
+        mv.src = url;
+        mv.onloadedmetadata = () => {
+          stEl.className = 'status-pill online';
+          stEl.textContent = 'سالم است ✓';
+          mv.play().catch(() => {});
+        };
+        mv.onerror = () => {
+          stEl.className = 'status-pill error';
+          stEl.textContent = 'باز نشد';
+        };
+      }
+    }
+
+    document.querySelectorAll('[data-m3u]').forEach(btn => {
+      btn.addEventListener('click', () => fetchM3uList(btn.dataset.m3u));
+    });
+    document.getElementById('loadCustomM3uBtn').addEventListener('click', () => {
+      const u = document.getElementById('customM3uUrl').value.trim();
+      if (u) fetchM3uList(u);
+    });
+    document.getElementById('m3uSearchInput').addEventListener('input', renderM3uResults);
+    document.getElementById('httpsOnlyCheck').addEventListener('change', renderM3uResults);
+    document.getElementById('closeMiniPlayerBtn').addEventListener('click', stopMiniPlayer);
+
+    // --- TAB 2: Channel Editor ---
+    function resetForm() {
+      editingChannelId = null;
+      document.getElementById('formHeading').textContent = 'افزودن شبکه جدید';
+      document.getElementById('editName').value = '';
+      document.getElementById('editCategory').value = 'پرشیانا و جیم';
+      document.getElementById('editBadge').value = '';
+      document.getElementById('editColor').value = '#10b981';
+      document.getElementById('editDesc').value = '';
+      document.getElementById('editType1').value = 'hls';
+      document.getElementById('editUrl1').value = '';
+      document.getElementById('editType2').value = 'hls';
+      document.getElementById('editUrl2').value = '';
+      document.getElementById('editType3').value = 'iframe';
+      document.getElementById('editUrl3').value = '';
+    }
+
+    function fillFormForEdit(ch) {
+      editingChannelId = ch.id;
+      document.getElementById('formHeading').textContent = 'در حال ویرایش: ' + ch.name;
+      document.getElementById('editName').value = ch.name || '';
+      document.getElementById('editCategory').value = ch.category || 'سایر';
+      document.getElementById('editBadge').value = ch.badge || '';
+      document.getElementById('editColor').value = ch.color || '#10b981';
+      document.getElementById('editDesc').value = ch.description || '';
+      const s = ch.servers || [];
+      document.getElementById('editType1').value = (s[0] && s[0].type) || 'hls';
+      document.getElementById('editUrl1').value = (s[0] && s[0].url) || '';
+      document.getElementById('editType2').value = (s[1] && s[1].type) || 'hls';
+      document.getElementById('editUrl2').value = (s[1] && s[1].url) || '';
+      document.getElementById('editType3').value = (s[2] && s[2].type) || 'iframe';
+      document.getElementById('editUrl3').value = (s[2] && s[2].url) || '';
+      document.querySelector('.modal-body').scrollTop = 0;
+    }
+
+    document.getElementById('saveChannelBtn').addEventListener('click', () => {
+      const name = document.getElementById('editName').value.trim();
+      if (!name) {
+        showToast('نام شبکه را وارد کنید');
+        return;
+      }
+      const obj = {
+        id: editingChannelId || ('ch-' + Date.now()),
+        name,
+        category: document.getElementById('editCategory').value,
+        badge: document.getElementById('editBadge').value.trim() || name.slice(0, 2),
+        color: document.getElementById('editColor').value,
+        description: document.getElementById('editDesc').value.trim() || 'پخش زنده آنلاین',
+        isDemo: false,
+        servers: [
+          { name: 'سرور ۱', type: document.getElementById('editType1').value, url: document.getElementById('editUrl1').value.trim() },
+          { name: 'سرور ۲', type: document.getElementById('editType2').value, url: document.getElementById('editUrl2').value.trim() },
+          { name: 'سرور ۳', type: document.getElementById('editType3').value, url: document.getElementById('editUrl3').value.trim() }
+        ]
+      };
+
+      if (editingChannelId) {
+        channels = channels.map(c => c.id === editingChannelId ? obj : c);
+        showToast('تغییرات ذخیره شد');
+      } else {
+        channels.unshift(obj);
+        showToast('شبکه جدید اضافه شد');
+      }
+
+      saveChannelsLocally();
+      selectChannel(obj.id, 0);
+      resetForm();
+    });
+
+    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+    document.getElementById('clearDemoBtn').addEventListener('click', () => {
+      const nonDemo = channels.filter(c => !c.isDemo);
+      channels = nonDemo;
+      saveChannelsLocally();
+      showToast('شبکه‌های دمو پاک شدند');
+    });
+
+    document.getElementById('resetRemoteBtn').addEventListener('click', () => {
+      localStorage.removeItem(CONFIG.STORAGE_CHANNELS_KEY);
+      loadChannels();
+      showToast('لیست از فایل آنلاین بازنشانی شد');
+    });
+
+    function renderAdminList() {
+      const container = document.getElementById('adminChannelList');
+      document.getElementById('channelCountBadge').textContent = channels.length + ' شبکه';
+      if (channels.length === 0) {
+        container.innerHTML = '<div class="helper-text" style="text-align:center;">هیچ شبکه‌ای وجود ندارد.</div>';
+        return;
+      }
+      container.innerHTML = channels.map(ch => `
+        <div class="admin-row">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <div class="channel-badge" style="width:34px; height:34px; font-size:0.74rem; background:${escapeHtml(ch.color || '#10b981')}">${escapeHtml(ch.badge || 'TV')}</div>
+            <div style="min-width:0;">
+              <div style="font-size:0.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${escapeHtml(ch.name)} ${ch.isDemo ? '<span class="tag tag-http">دمو</span>' : ''}
+              </div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(ch.category)} • ${getActiveServers(ch).length} سرور</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm adm-edit" data-id="${escapeHtml(ch.id)}">ویرایش</button>
+            <button class="btn btn-danger btn-sm adm-del" data-id="${escapeHtml(ch.id)}">حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.adm-edit').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = channels.find(c => c.id === btn.dataset.id);
+          if (ch) fillFormForEdit(ch);
+        });
+      });
+
+      container.querySelectorAll('.adm-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          channels = channels.filter(c => c.id !== btn.dataset.id);
+          saveChannelsLocally();
+          showToast('شبکه حذف شد');
+        });
+      });
+    }
+
+    // --- TAB 3: Export JSON ---
+    function getExportString() {
+      return JSON.stringify({
+        version: '1.0',
+        updatedAt: new Date().toISOString().slice(0, 10),
+        channels
+      }, null, 2);
+    }
+
+    function refreshExportJson() {
+      document.getElementById('exportJsonArea').value = getExportString();
+    }
+
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getExportString());
+        showToast('کد channels.json کپی شد');
+      } catch (e) {
+        const area = document.getElementById('exportJsonArea');
+        area.select();
+        document.execCommand('copy');
+        showToast('کد channels.json کپی شد');
+      }
+    });
+
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([getExportString()], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'channels.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('فایل channels.json دانلود شد');
+    });
+
+    // Init
+    loadChannels();
+  </script>
+</body>
+</html>
